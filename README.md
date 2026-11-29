@@ -1,14 +1,10 @@
-Hi there!
+![](ESP32-S2/esp32-s2-on-back.jpg)
+
+![](ESP32-S2/esp32-s2-game-of-life.jpg)
 
 # ESP32-S2 mini
 
-![](ESP32-S2/esp32-s2-on-back.jpg)
-
-Experiment if the [ESP32-S2](ESP32-S2/) will drive the FDS-185 LED matrix. It does, but there is some jitter. Not happy yet with that result.
-
-For now its good enough™
-
-![](ESP32-S2/esp32-s2-game-of-life.jpg)
+The [ESP32-S2](ESP32-S2/) drives the FDS-185 LED matrix without jitter, using I2S LCD parallel mode with DMA. It runs Conway's Game of Life on the 48x80 display and has a web UI for WiFi setup, configuration and firmware updates. See [ESP32-S2/CONTEXT.md](ESP32-S2/CONTEXT.md) for details.
 
 # Atmega328p
 
