@@ -8,12 +8,12 @@
 
 #include "app/GameOfLifeApplication.h"
 
+#include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <esp_ota_ops.h>
 #include <esp_task_wdt.h>
 
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 
 #include "BuildInfo.h"
@@ -171,98 +171,6 @@ namespace app {
         }
     }
 
-    void GameOfLifeApplication::registerSerialCliCommands() {
-        registerSystemCommands();
-        configStore.registerCommands(serialCli);
-        wifiService.registerCommands(serialCli);
-        webServerService.registerCommands(serialCli);
-
-        auto cmdMatrix = [this](int argc, char **argv) {
-            (void)argc;
-            (void)argv;
-            if (matrixStarted) {
-                Serial.println(F("matrix: already started"));
-                return;
-            }
-            Serial.println(F("matrix: starting"));
-            matrixStarted = display.begin();
-            Serial.printf("matrix: %s\r\n", matrixStarted ? "started" : "start failed");
-        };
-        serialCli.registerCommand({"matrix", cmdMatrix, "Start the LED matrix driver"});
-
-        auto cmdGame = [this](int argc, char **argv) {
-            const char *sub = argc >= 2 ? argv[1] : "";
-            if (strcmp(sub, "stop") == 0) {
-                game.stop();
-                gameStarted = false;
-                Serial.println(F("game: stopped"));
-                return;
-            }
-            if (gameStarted) {
-                Serial.println(F("game: already started"));
-                return;
-            }
-            Serial.println(F("game: starting"));
-            gameStarted = game.begin();
-            Serial.printf("game: %s\r\n", gameStarted ? "started" : "start failed");
-        };
-        serialCli.registerCommand({"game", cmdGame, "Start/stop the Game of Life engine"});
-
-        auto cmdPixel = [this](int argc, char **argv) {
-            if (argc < 4) {
-                Serial.println(F("usage: pixel <x> <y> <on|off>"));
-                return;
-            }
-            const int x = atoi(argv[1]);
-            const int y = atoi(argv[2]);
-            const bool on = strcmp(argv[3], "on") == 0;
-            display.setPixelImmediate(static_cast<int8_t>(x), static_cast<int8_t>(y), on);
-            Serial.printf("pixel (%d,%d): %s\r\n", x, y, on ? "on" : "off");
-        };
-        serialCli.registerCommand({"pixel", cmdPixel, "Set one pixel: pixel <x> <y> <on|off>"});
-
-        auto cmdTicks = [this](int argc, char **argv) {
-            if (argc >= 2) {
-                display.setAlarmTicks(strtoul(argv[1], nullptr, 10));
-                Serial.printf("matrix alarm: %s\r\n", argv[1]);
-                return;
-            }
-            Serial.printf("matrix ticks: %lu, timer freq: %lu\r\n",
-                          static_cast<unsigned long>(display.getTickCount()),
-                          static_cast<unsigned long>(display.getTimerFrequency()));
-        };
-        serialCli.registerCommand({"ticks", cmdTicks, "Matrix tick count; 'ticks <alarm>' sets alarm"});
-
-        auto cmdInfo = [](int argc, char **argv) {
-            (void)argc;
-            (void)argv;
-            Serial.printf("version: %s\r\n", PRODUCT_VERSION);
-            Serial.printf("git:     %s%s\r\n", FW_GIT_SHA, FW_DIRTY ? " (dirty)" : "");
-            Serial.printf("env:     %s\r\n", FW_ENV_NAME);
-            Serial.printf("build:   %s\r\n", FW_BUILD_DATE);
-        };
-        serialCli.registerCommand({"info", cmdInfo, "Firmware version and build info"});
-
-        auto cmdPortal = [this](int argc, char **argv) {
-            const char *sub = argc >= 2 ? argv[1] : "";
-            if (strcmp(sub, "on") == 0) {
-                startConfigAp();
-                Serial.printf("portal: %s\r\n",
-                              webServerService.isApActive() ? "running" : "start failed");
-                return;
-            }
-            if (strcmp(sub, "off") == 0) {
-                webServerService.stopConfigAp();
-                Serial.println(F("portal: stopped"));
-                return;
-            }
-            Serial.printf("portal: %s\r\n",
-                          webServerService.isApActive() ? "running" : "stopped");
-            Serial.println(F("usage: portal on|off"));
-        };
-        serialCli.registerCommand({"portal", cmdPortal, "Start/stop the config portal"});
-    }
-
     void GameOfLifeApplication::registerSystemCommands() {
         auto cmdState = [](int argc, char **argv) {
             (void)argc;
@@ -272,6 +180,23 @@ namespace app {
             Serial.printf("heap:    %lu B free\r\n", static_cast<unsigned long>(ESP.getFreeHeap()));
         };
         serialCli.registerCommand({"state", cmdState, "Firmware version, uptime and heap"});
+
+        auto cmdMem = [](int argc, char **argv) {
+            (void)argc;
+            (void)argv;
+            multi_heap_info_t internal;
+            heap_caps_get_info(&internal, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+            multi_heap_info_t psram;
+            heap_caps_get_info(&psram, MALLOC_CAP_SPIRAM);
+            Serial.printf("heap free:     %u B\r\n",
+                          static_cast<unsigned>(internal.total_free_bytes));
+            Serial.printf("heap largest:  %u B\r\n",
+                          static_cast<unsigned>(internal.largest_free_block));
+            Serial.printf("psram free:    %u B\r\n", static_cast<unsigned>(psram.total_free_bytes));
+            Serial.printf("psram largest: %u B\r\n",
+                          static_cast<unsigned>(psram.largest_free_block));
+        };
+        serialCli.registerCommand({"mem", cmdMem, "Free heap and PSRAM overview"});
 
         auto cmdTasks = [](int argc, char **argv) {
             (void)argc;

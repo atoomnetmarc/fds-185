@@ -17,8 +17,8 @@
 
 #include "WebContent.h"
 #include "config.h"
-#include "services/WiFiService.h"
 #include "services/WebApiHandlers.h"
+#include "services/WiFiService.h"
 
 namespace config {
 
@@ -184,7 +184,8 @@ namespace config {
             char ip[16];
             snprintf(ip, sizeof(ip), "%s",
                      (apActive.load() ? WiFi.softAPIP() : WiFi.localIP()).toString().c_str());
-            Serial.printf("web: %s on port 80\r\n", running ? "running" : "stopped");
+            Serial.printf("web: %s on port 80 tcp=%d\r\n", running ? "running" : "stopped",
+                          static_cast<int>(server.state()));
             Serial.printf("ap:  %s (%s)\r\n", apActive.load() ? "active" : "inactive", apName);
             Serial.printf("ip:  %s\r\n", ip);
             updateNetworkInfo();

@@ -50,6 +50,10 @@ namespace hardware {
             return timerGetFrequency(shiftTimerHandle);
         }
 
+        void dumpDmaStatus() const {
+            dma.dumpStatus();
+        }
+
         void setAlarmTicks(uint64_t ticks) {
             timerAlarm(shiftTimerHandle, ticks, true, 0);
         }

@@ -8,6 +8,7 @@
 
 #include "hardware/I2sParallelDma.h"
 
+#include <Arduino.h>
 #include <driver/gpio.h>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
@@ -164,6 +165,19 @@ namespace hardware {
         dev->out_link.stop = 1;
         dev->out_link.start = 0;
         dev->conf.tx_start = 0;
+    }
+
+    void I2sParallelDma::dumpStatus() const {
+        auto *dev = &I2S0;
+        Serial.printf("i2s out_link=0x%08x dscr=0x%08x next=0x%08x buf=0x%08x\r\n",
+                      static_cast<unsigned>(dev->out_link.val),
+                      static_cast<unsigned>(dev->out_link_dscr),
+                      static_cast<unsigned>(dev->out_link_dscr_bf0),
+                      static_cast<unsigned>(dev->out_link_dscr_bf1));
+        Serial.printf("i2s tx_start=%u lc_state0=0x%08x lc_conf=0x%08x\r\n",
+                      static_cast<unsigned>(dev->conf.tx_start),
+                      static_cast<unsigned>(dev->lc_state0.val),
+                      static_cast<unsigned>(dev->lc_conf.val));
     }
 
 } // namespace hardware

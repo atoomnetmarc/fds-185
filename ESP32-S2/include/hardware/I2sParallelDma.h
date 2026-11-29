@@ -30,6 +30,7 @@ namespace hardware {
         bool begin(const Config &config, uint16_t *buffer, size_t wordCount);
         void start();
         void stop();
+        void dumpStatus() const;
 
     private:
         uint16_t *buffer;

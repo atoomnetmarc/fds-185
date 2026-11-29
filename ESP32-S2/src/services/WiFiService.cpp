@@ -17,6 +17,7 @@
 #endif
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 
@@ -231,6 +232,7 @@ namespace wifi {
         switch (event) {
             case ARDUINO_EVENT_WIFI_AP_START:
                 WiFi.softAPsetHostname(store.getHostname());
+                WiFi.softAPenableIPv6();
                 break;
             case ARDUINO_EVENT_WIFI_STA_START:
                 WiFi.setHostname(store.getHostname());
@@ -304,7 +306,39 @@ namespace wifi {
                 Serial.println(F("wifi: disconnected"));
                 return;
             }
-            Serial.println(F("usage: wifi status|scan|connect|disconnect"));
+            if (strcmp(sub, "set") == 0) {
+                if (argc < 5) {
+                    Serial.println(F("usage: wifi set <index> <ssid> <pass>"));
+                    return;
+                }
+                const int index = atoi(argv[2]);
+                if (index < 1 || index > static_cast<int>(config::CFG_MAX_WIFI_NETWORKS)) {
+                    Serial.printf("wifi: index out of range (1..%u)\r\n",
+                                  static_cast<unsigned>(config::CFG_MAX_WIFI_NETWORKS));
+                    return;
+                }
+                config::WifiNetwork updated[config::CFG_MAX_WIFI_NETWORKS];
+                size_t count = store.getWifiNetworkCount();
+                for (size_t i = 0; i < count && i < config::CFG_MAX_WIFI_NETWORKS; i++) {
+                    updated[i] = store.getWifiNetwork(i);
+                }
+                strncpy(updated[index - 1].ssid, argv[3], config::CFG_MAX_SSID_LEN - 1);
+                updated[index - 1].ssid[config::CFG_MAX_SSID_LEN - 1] = '\0';
+                strncpy(updated[index - 1].pass, argv[4], config::CFG_MAX_PASS_LEN - 1);
+                updated[index - 1].pass[config::CFG_MAX_PASS_LEN - 1] = '\0';
+                if (count < static_cast<size_t>(index)) {
+                    count = static_cast<size_t>(index);
+                }
+                if (store.setWifiNetworks(updated, count)) {
+                    reloadNetworks();
+                    request(Reason::CREDENTIALS_UPDATED);
+                    Serial.printf("wifi: slot %d set\r\n", index);
+                } else {
+                    Serial.println(F("wifi: set failed"));
+                }
+                return;
+            }
+            Serial.println(F("usage: wifi status|scan|connect|disconnect|set <idx> <ssid> <pass>"));
         };
         cli.registerCommand({"wifi", cmdWifi, "WiFi diagnostics and configuration"});
     }

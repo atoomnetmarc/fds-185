@@ -17,7 +17,7 @@ loop()  -> GameOfLifeApplication::loop()
 4. `MatrixDisplay::begin()` configures I2S LCD DMA, builds the word stream and starts the scan. The 1 kHz timer remains a diagnostic heartbeat.
 5. `GameOfLife::begin()` seeds the back buffer and starts the generation task.
 6. `WiFiService::begin()` starts the station state machine and mDNS responder.
-7. `WebServerService::begin()` registers routes and starts the HTTP server on port 80.
+7. `WebServerService::begin()` registers routes and starts the HTTP server on port 80. AsyncTCP runs with an 8 KB task stack; the default 16 KB does not fit in internal RAM alongside the DMA buffer.
 8. `ButtonService::begin()` configures the BOOT button.
 9. Time configuration is applied with `configTzTime()`.
 10. Serial CLI commands are registered from one place.
@@ -60,6 +60,7 @@ include/
 
 src/                              # Mirrors include/
 ├── main.cpp
+├── SerialCliCommands.cpp         # Application-specific CLI commands
 ├── gameoflife.cpp
 ├── app/
 ├── hardware/
@@ -82,3 +83,4 @@ tools/                            # Version, build info, web UI and firmware too
 | **Session**          | `HttpOnly` cookie with a persisted token   | Authorizing writes                |
 | **Serial CLI**       | Polled in `loop()`                         | Diagnostics and config            |
 | **Logging**          | ESP-IDF logging with tags                  | Service diagnostics               |
+| **Diagnostics**      | `web`, `mem`, `tasks`, `dma` CLI commands  | Memory, TCP and I2S state         |
