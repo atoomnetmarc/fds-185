@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FDS185 Game of Life</title>
+    <link rel="stylesheet" href="style.css?v={{CACHE_BUST}}" />
+  </head>
+  <body>
+    <div id="login-overlay" class="overlay hidden">
+      <div class="card login-card">
+        <h2>Device locked</h2>
+        <p class="hint">Enter the device password to change settings.</p>
+        <form id="login-form">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" autocomplete="current-password" />
+          <button type="submit" class="btn primary">Unlock</button>
+          <button type="button" id="login-cancel" class="btn">Cancel</button>
+        </form>
+        <p id="login-error" class="error"></p>
+      </div>
+    </div>
+
+    <div class="container">
+      <header>
+        <div>
+          <h1>FDS185 Game of Life</h1>
+          <p id="ip-display">--</p>
+        </div>
+        <div class="header-status">
+          <span id="stream-status" class="stream-status">connecting</span>
+          <span id="status-badge" class="badge offline">offline</span>
+          <button type="button" id="btn-login" class="btn small hidden">Login</button>
+          <button type="button" id="btn-logout" class="btn small hidden">Logout</button>
+        </div>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="status" data-access="public">Status</button>
+        <button class="tab" data-tab="display" data-access="settings">Display</button>
+        <button class="tab" data-tab="wifi" data-access="settings">WiFi</button>
+        <button class="tab" data-tab="time" data-access="settings">Time</button>
+        <button class="tab" data-tab="settings" data-access="settings">Settings</button>
+        <button class="tab" data-tab="firmware" data-access="settings">Firmware</button>
+      </nav>
+
+      <main>
+        <section id="tab-status" class="tab-content active" data-access="public">
+          <div class="card">
+            <h2>Device</h2>
+            <dl class="info-rows">
+              <dt>Hostname</dt><dd id="sys-hostname">--</dd>
+              <dt>Firmware</dt><dd id="sys-version">--</dd>
+              <dt>Uptime</dt><dd id="sys-uptime">--</dd>
+              <dt>Free heap</dt><dd id="sys-heap">--</dd>
+              <dt>IPv4</dt><dd id="sys-ip4">--</dd>
+              <dt>IPv6</dt><dd id="sys-ip6">--</dd>
+              <dt>mDNS</dt><dd id="sys-mdns">--</dd>
+              <dt>AP IP</dt><dd id="sys-apip">--</dd>
+              <dt>MAC</dt><dd id="sys-mac">--</dd>
+              <dt>Stations</dt><dd id="sys-stations">--</dd>
+              <dt>AP password</dt><dd id="sys-appassword">--</dd>
+              <dt>WiFi</dt><dd id="sys-wifi">--</dd>
+              <dt>SSID</dt><dd id="sys-ssid">--</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section id="tab-display" class="tab-content" data-access="settings">
+          <div class="card">
+            <h2>LED matrix</h2>
+            <p class="hint">Clear the 48x80 matrix. The Game of Life engine reseeds it automatically.</p>
+            <button type="button" id="btn-clear" class="btn primary">Clear matrix</button>
+          </div>
+        </section>
+
+        <section id="tab-wifi" class="tab-content" data-access="settings">
+          <div class="card">
+            <h2>WiFi networks</h2>
+            <p class="hint">Up to 10 networks are tried in order. An empty SSID means the slot is unused.</p>
+            <label class="inline"><input type="checkbox" id="show-pass" /> Show passwords</label>
+            <form id="wifi-form" autocomplete="off">
+              <div id="wifi-slots"></div>
+              <button type="submit" class="btn primary">Save all networks</button>
+            </form>
+          </div>
+        </section>
+
+        <section id="tab-time" class="tab-content" data-access="settings">
+          <div class="card">
+            <h2>Time</h2>
+            <form id="time-form">
+              <label for="timezone">POSIX timezone string</label>
+              <input type="text" id="timezone" maxlength="63" placeholder="CET-1CEST,M3.5.0,M10.5.0/3" />
+              <p class="hint">Example: CET-1CEST,M3.5.0,M10.5.0/3 for Europe/Amsterdam.</p>
+              <label for="ntp-server-0">NTP server 1 (primary)</label>
+              <input type="text" id="ntp-server-0" maxlength="63" placeholder="pool.ntp.org" />
+              <label for="ntp-server-1">NTP server 2</label>
+              <input type="text" id="ntp-server-1" maxlength="63" />
+              <label for="ntp-server-2">NTP server 3</label>
+              <input type="text" id="ntp-server-2" maxlength="63" />
+              <button type="submit" class="btn primary">Save time settings</button>
+            </form>
+          </div>
+        </section>
+
+        <section id="tab-settings" class="tab-content" data-access="settings">
+          <div class="card">
+            <h2>Hostname</h2>
+            <form id="hostname-form">
+              <label for="hostname">Hostname</label>
+              <input type="text" id="hostname" maxlength="32" />
+              <button type="submit" class="btn primary">Save hostname</button>
+              <p class="hint">A reboot applies the WiFi hostname.</p>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Access</h2>
+            <p class="hint">The device password protects settings and firmware uploads. A new password is shown once.</p>
+            <button type="button" id="btn-regenerate" class="btn">Generate new password</button>
+            <p id="regenerate-result" class="secret"></p>
+          </div>
+        </section>
+
+        <section id="tab-firmware" class="tab-content" data-access="settings">
+          <div class="card">
+            <h2>Firmware update</h2>
+            <p class="hint">Upload a firmware <code>.bin</code>. The device reboots after a successful upload.</p>
+            <label for="ota-file">Firmware file</label>
+            <input type="file" id="ota-file" accept=".bin" />
+            <button type="button" id="ota-upload" class="btn primary">Upload firmware</button>
+            <progress id="ota-progress" value="0" max="100"></progress>
+            <p id="ota-status"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="app.js?v={{CACHE_BUST}}"></script>
+  </body>
+</html>
