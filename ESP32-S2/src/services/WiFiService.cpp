@@ -10,6 +10,7 @@
 
 #include <ESPmDNS.h>
 #include <WiFi.h>
+#include <esp_heap_caps.h>
 #include <esp_log.h>
 #if !defined(ESP_ARDUINO_VERSION_MAJOR) || ESP_ARDUINO_VERSION_MAJOR < 3
 #include <IPv6Address.h>
@@ -47,7 +48,7 @@ namespace wifi {
 
     WiFiService::~WiFiService() {
         if (taskHandle != nullptr) {
-            vTaskDelete(taskHandle);
+            vTaskDeleteWithCaps(taskHandle);
         }
         instance = nullptr;
     }
@@ -116,7 +117,8 @@ namespace wifi {
         instance = this;
         WiFi.onEvent(onWiFiEvent);
 
-        if (xTaskCreate(taskFunction, "WiFi", 4096, this, 5, &taskHandle) != pdPASS) {
+        if (xTaskCreateWithCaps(taskFunction, "WiFi", 4096, this, 5, &taskHandle,
+                                MALLOC_CAP_SPIRAM) != pdPASS) {
             ESP_LOGE(TAG, "Failed to create task");
             return false;
         }

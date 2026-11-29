@@ -13,8 +13,10 @@
 #include <esp_ota_ops.h>
 #include <esp_task_wdt.h>
 
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <new>
 
 #include "BuildInfo.h"
 #include "config.h"
@@ -214,6 +216,28 @@ namespace app {
             }
         };
         serialCli.registerCommand({"tasks", cmdTasks, "Per-task CPU usage and stack watermarks"});
+
+        auto cmdStack = [](int argc, char **argv) {
+            (void)argc;
+            (void)argv;
+            const UBaseType_t count = uxTaskGetNumberOfTasks();
+            auto *status = new (std::nothrow) TaskStatus_t[count];
+            if (status == nullptr) {
+                Serial.println(F("stack: allocation failed"));
+                return;
+            }
+            unsigned long totalRuntime = 0;
+            const UBaseType_t actual = uxTaskGetSystemState(status, count, &totalRuntime);
+            Serial.println(F("name             structHW  apiHW  stackBase"));
+            for (UBaseType_t i = 0; i < actual; i++) {
+                Serial.printf("%-16s %8u %6u 0x%08x\r\n", status[i].pcTaskName,
+                              static_cast<unsigned>(status[i].usStackHighWaterMark),
+                              static_cast<unsigned>(uxTaskGetStackHighWaterMark(status[i].xHandle)),
+                              static_cast<unsigned>(reinterpret_cast<uintptr_t>(status[i].pxStackBase)));
+            }
+            delete[] status;
+        };
+        serialCli.registerCommand({"stack", cmdStack, "Task stack high-water marks and bases"});
 
         auto cmdClear = [](int argc, char **argv) {
             (void)argc;

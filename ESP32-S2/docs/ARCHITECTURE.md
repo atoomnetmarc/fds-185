@@ -17,7 +17,7 @@ loop()  -> GameOfLifeApplication::loop()
 4. `MatrixDisplay::begin()` configures I2S LCD DMA, builds the word stream and starts the scan. The 1 kHz timer remains a diagnostic heartbeat.
 5. `GameOfLife::begin()` seeds the back buffer and starts the generation task.
 6. `WiFiService::begin()` starts the station state machine and mDNS responder.
-7. `WebServerService::begin()` registers routes and starts the HTTP server on port 80. AsyncTCP runs with an 8 KB task stack; the default 16 KB does not fit in internal RAM alongside the DMA buffer.
+7. `WebServerService::begin()` registers routes and starts the HTTP server on port 80. AsyncTCP runs with a 4 KB task stack. The WiFi and Game of Life task stacks are allocated in PSRAM; their TCBs stay internal.
 8. `ButtonService::begin()` configures the BOOT button.
 9. Time configuration is applied with `configTzTime()`.
 10. Serial CLI commands are registered from one place.
@@ -75,12 +75,12 @@ tools/                            # Version, build info, web UI and firmware too
 
 ## Communication Patterns
 
-| Pattern              | Mechanism                                  | Used For                          |
-| -------------------- | ------------------------------------------ | --------------------------------- |
-| **Composition Root** | `GameOfLifeApplication` owns all instances | Service lifetime                  |
-| **App Events**       | FreeRTOS queue                             | Portal stop and credential reload |
-| **SSE**              | `AsyncEventSource` on `/api/stream`        | Live device state                 |
-| **Session**          | `HttpOnly` cookie with a persisted token   | Authorizing writes                |
-| **Serial CLI**       | Polled in `loop()`                         | Diagnostics and config            |
-| **Logging**          | ESP-IDF logging with tags                  | Service diagnostics               |
-| **Diagnostics**      | `web`, `mem`, `tasks`, `dma` CLI commands  | Memory, TCP and I2S state         |
+| Pattern              | Mechanism                                          | Used For                          |
+| -------------------- | -------------------------------------------------- | --------------------------------- |
+| **Composition Root** | `GameOfLifeApplication` owns all instances         | Service lifetime                  |
+| **App Events**       | FreeRTOS queue                                     | Portal stop and credential reload |
+| **SSE**              | `AsyncEventSource` on `/api/stream`                | Live device state                 |
+| **Session**          | `HttpOnly` cookie with a persisted token           | Authorizing writes                |
+| **Serial CLI**       | Polled in `loop()`                                 | Diagnostics and config            |
+| **Logging**          | ESP-IDF logging with tags                          | Service diagnostics               |
+| **Diagnostics**      | `web`, `mem`, `tasks`, `stack`, `dma` CLI commands | Memory, TCP, stack and I2S state  |

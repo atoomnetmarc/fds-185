@@ -8,6 +8,8 @@
 
 #include "gameoflife.h"
 
+#include <esp_heap_caps.h>
+
 #include <cstdlib>
 
 #include "hardware/MatrixGeometry.h"
@@ -49,7 +51,7 @@ namespace game {
 
     void GameOfLife::stop() {
         if (taskHandle != nullptr) {
-            vTaskDelete(taskHandle);
+            vTaskDeleteWithCaps(taskHandle);
             taskHandle = nullptr;
         }
     }
@@ -60,7 +62,7 @@ namespace game {
 
     bool GameOfLife::begin() {
         randomize(display);
-        xTaskCreate(task, "Game of life", 8192, this, 22, &taskHandle);
+        xTaskCreateWithCaps(task, "Game of life", 8192, this, 22, &taskHandle, MALLOC_CAP_SPIRAM);
         return true;
     }
 
