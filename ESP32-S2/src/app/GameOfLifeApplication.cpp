@@ -31,7 +31,7 @@ namespace app {
     GameOfLifeApplication *GameOfLifeApplication::instance = nullptr;
 
     GameOfLifeApplication::GameOfLifeApplication()
-        : configStore(),
+        : configStore(config::storage()),
           appEventQueue(xQueueCreate(8, sizeof(app::AppEvent))),
           display(),
           game(display),
@@ -56,10 +56,11 @@ namespace app {
         esp_ota_mark_app_valid_cancel_rollback();
 
         ESP_LOGI(TAG, "Config store");
-        if (!configStore.begin()) {
+        if (!config::openConfigStorage() || !configStore.begin()) {
             ESP_LOGE(TAG, "Config store failed");
             return false;
         }
+        config::applyDefaults(configStore);
 
 #ifdef DISABLE_MATRIX_AUTOSTART
         ESP_LOGW(TAG, "Matrix autostart disabled - use 'matrix start' and 'game start'");
@@ -153,7 +154,7 @@ namespace app {
     }
 
     void GameOfLifeApplication::applyTimeConfig() {
-        const config::TimeConfig &timeCfg = configStore.getTimeConfig();
+        const config::TimeConfig &timeCfg = configStore.timeConfig();
         setenv("TZ", timeCfg.timezone, 1);
         tzset();
 

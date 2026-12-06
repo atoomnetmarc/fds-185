@@ -133,9 +133,9 @@ namespace config {
         void handleWifiGet(AsyncWebServerRequest *request, ConfigStore &store, bool includePass) {
             char json[2048];
             WifiNetwork networks[CFG_MAX_WIFI_NETWORKS];
-            const size_t count = store.getWifiNetworkCount();
+            const size_t count = store.wifiNetworkCount();
             for (size_t i = 0; i < count; i++) {
-                networks[i] = store.getWifiNetwork(i);
+                networks[i] = store.wifiNetwork(i);
             }
             wifiNetworksToJson(networks, count, json, sizeof(json), includePass);
             sendJson(request, 200, json);
@@ -169,7 +169,7 @@ namespace config {
 
         void handleTimeGet(AsyncWebServerRequest *request, ConfigStore &store) {
             char json[512];
-            timeConfigToJson(store.getTimeConfig(), json, sizeof(json));
+            timeConfigToJson(store.timeConfig(), json, sizeof(json));
             sendJson(request, 200, json);
         }
 
@@ -179,7 +179,7 @@ namespace config {
                 sendJson(request, 400, "{\"ok\":false,\"error\":\"missing body\"}");
                 return;
             }
-            TimeConfig tc = store.getTimeConfig();
+            TimeConfig tc = store.timeConfig();
             if (!parseTimeConfig(body, &tc)) {
                 sendJson(request, 400, "{\"ok\":false,\"error\":\"invalid time config\"}");
                 return;
@@ -196,7 +196,7 @@ namespace config {
             snprintf(json, sizeof(json),
                      "{\"hostname\":\"%s\",\"version\":\"%s\",\"git\":\"%s\","
                      "\"dirty\":%u,\"build\":\"%s\",\"env\":\"%s\"}",
-                     store.getHostname(), PRODUCT_VERSION, FW_GIT_SHA,
+                     store.hostname(), PRODUCT_VERSION, FW_GIT_SHA,
                      static_cast<unsigned>(FW_DIRTY), FW_BUILD_DATE, FW_ENV_NAME);
             sendJson(request, 200, json);
         }
@@ -229,12 +229,12 @@ namespace config {
                  "\"passwordConfigured\":%s,\"otaRunning\":%s,\"otaProgress\":%u,"
                  "\"connected\":%s,\"ssid\":\"%s\",\"rssi\":%d,\"channel\":%d,"
                  "\"portal\":%s,\"apPassword\":\"%s\"}",
-                 store.getHostname(), PRODUCT_VERSION,
+                 store.hostname(), PRODUCT_VERSION,
                  static_cast<unsigned long>(millis() / 1000UL),
                  static_cast<unsigned long>(ESP.getFreeHeap()),
                  static_cast<unsigned long>(ESP.getMinFreeHeap()),
                  ip, ipv6 != nullptr ? ipv6 : "", WiFi.softAPIP().toString().c_str(), escapedMdns,
-                 macStr, WiFi.softAPgetStationNum(), ap ? "true" : "false", store.getHostname(),
+                 macStr, WiFi.softAPgetStationNum(), ap ? "true" : "false", store.hostname(),
                  session.passwordConfigured() ? "true" : "false",
                  webOta.running() ? "true" : "false",
                  static_cast<unsigned int>(webOta.progress()),

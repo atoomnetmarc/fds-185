@@ -18,7 +18,7 @@ namespace config {
 
     WebSession::WebSession(ConfigStore &store)
         : store(store), token{}, tokenValid(false) {
-        const char *stored = store.getSessionToken();
+        const char *stored = store.sessionToken();
         if (stored != nullptr && stored[0] != '\0') {
             strncpy(token, stored, TOKEN_LEN);
             token[TOKEN_LEN] = '\0';
@@ -121,7 +121,7 @@ namespace config {
     }
 
     bool WebSession::login(AsyncWebServerRequest *request, const char *password) {
-        if (!store.verifyDevicePassword(password)) {
+        if (!verifyDevicePassword(store, password)) {
             return false;
         }
         if (!tokenValid) {
@@ -148,7 +148,7 @@ namespace config {
         }
         char password[13];
         generatePassword(password);
-        if (!store.setDevicePassword(password)) {
+        if (!setDevicePassword(store, password)) {
             return false;
         }
         rotate();

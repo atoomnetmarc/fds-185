@@ -1,6 +1,6 @@
 /**
  * @file ConfigStore.h
- * @brief Deep module - the single window on all runtime configuration.
+ * @brief fds-185 adapter over the ConfigStore library.
  *
  * @copyright Marc Ketel
  * SPDX-License-Identifier: Apache-2.0
@@ -8,55 +8,28 @@
 
 #pragma once
 
-#include <Arduino.h>
-
-#include <cstddef>
+#include <ConfigStore.h>
+#include <ConfigStoreCli.h>
 
 #include "SerialCli.h"
-#include "services/ConfigTypes.h"
 
 namespace config {
 
-    /**
-     * @brief Typed interface over NVS persistence and built-in defaults.
-     *
-     * The device password is stored as a salted SHA-256 hash. The session
-     * token is persisted so it survives a reboot.
-     */
-    class ConfigStore {
-    public:
-        ConfigStore();
+    /* Return the Preferences-backed storage used by the store. */
+    Storage &storage();
 
-        bool begin();
+    /* Open the Preferences namespace used by the store. */
+    bool openConfigStorage();
 
-        const char *getHostname() const;
-        bool setHostname(const char *name);
+    /* Apply fds-185 defaults for keys that are not persisted. */
+    void applyDefaults(ConfigStore &store);
 
-        bool passwordConfigured() const;
-        bool verifyDevicePassword(const char *password) const;
-        bool setDevicePassword(const char *password);
+    /* Register the fds-185 device password command. */
+    void registerDeviceConfigCommands(cli::SerialCli &cli, ConfigStore &store);
 
-        const char *getSessionToken() const;
-        bool setSessionToken(const char *token);
+    /* Verify a device password against the stored salted hash. */
+    bool verifyDevicePassword(const ConfigStore &store, const char *password);
 
-        size_t getWifiNetworkCount() const;
-        const WifiNetwork &getWifiNetwork(size_t index) const;
-        bool setWifiNetworks(const WifiNetwork *networks, size_t count);
-
-        const TimeConfig &getTimeConfig() const;
-        bool setTimeConfig(const TimeConfig &time);
-
-        void registerCommands(cli::SerialCli &cli);
-        bool factoryReset();
-
-    private:
-        char hostname[33];
-        char passwordSalt[33];
-        char passwordHash[65];
-        char sessionToken[33];
-        WifiNetwork wifi[CFG_MAX_WIFI_NETWORKS];
-        size_t wifiCount;
-        TimeConfig time;
-    };
-
-} // namespace config
+    /* Generate a salted hash and store it. */
+    bool setDevicePassword(ConfigStore &store, const char *password);
+}

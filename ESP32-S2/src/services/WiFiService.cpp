@@ -90,7 +90,7 @@ namespace wifi {
     size_t WiFiService::reloadNetworks() {
         networkCount = 0;
         for (size_t i = 0; i < config::CFG_MAX_WIFI_NETWORKS; i++) {
-            const config::WifiNetwork &net = store.getWifiNetwork(i);
+            const config::WifiNetwork &net = store.wifiNetwork(i);
             if (net.ssid[0] == '\0') {
                 continue;
             }
@@ -103,13 +103,13 @@ namespace wifi {
     bool WiFiService::begin() {
         reloadNetworks();
         WiFi.useStaticBuffers(true);
-        WiFi.setHostname(store.getHostname());
+        WiFi.setHostname(store.hostname());
         WiFi.setSleep(WIFI_PS_NONE);
         WiFi.mode(WIFI_STA);
         WiFi.setAutoReconnect(false);
 
-        if (MDNS.begin(store.getHostname())) {
-            snprintf(mdnsName, sizeof(mdnsName), "%s.local", store.getHostname());
+        if (MDNS.begin(store.hostname())) {
+            snprintf(mdnsName, sizeof(mdnsName), "%s.local", store.hostname());
         } else {
             ESP_LOGW(TAG, "mDNS responder failed to start");
         }
@@ -233,11 +233,11 @@ namespace wifi {
     void WiFiService::handleEvent(WiFiEvent_t event) {
         switch (event) {
             case ARDUINO_EVENT_WIFI_AP_START:
-                WiFi.softAPsetHostname(store.getHostname());
+                WiFi.softAPsetHostname(store.hostname());
                 WiFi.softAPenableIPv6();
                 break;
             case ARDUINO_EVENT_WIFI_STA_START:
-                WiFi.setHostname(store.getHostname());
+                WiFi.setHostname(store.hostname());
                 break;
             case ARDUINO_EVENT_WIFI_STA_CONNECTED:
                 ESP_LOGI(TAG, "Connected to '%s'", WiFi.SSID().c_str());
@@ -248,7 +248,7 @@ namespace wifi {
                 break;
             case ARDUINO_EVENT_WIFI_STA_GOT_IP: {
                 ESP_LOGI(TAG, "IPv4 %s", WiFi.localIP().toString().c_str());
-                const config::TimeConfig &timeCfg = store.getTimeConfig();
+                const config::TimeConfig &timeCfg = store.timeConfig();
                 const char *servers[config::CFG_MAX_NTP_SERVERS] = {};
                 size_t count = 0;
                 for (size_t i = 0; i < config::CFG_MAX_NTP_SERVERS; i++) {
@@ -320,9 +320,9 @@ namespace wifi {
                     return;
                 }
                 config::WifiNetwork updated[config::CFG_MAX_WIFI_NETWORKS];
-                size_t count = store.getWifiNetworkCount();
+                size_t count = store.wifiNetworkCount();
                 for (size_t i = 0; i < count && i < config::CFG_MAX_WIFI_NETWORKS; i++) {
-                    updated[i] = store.getWifiNetwork(i);
+                    updated[i] = store.wifiNetwork(i);
                 }
                 strncpy(updated[index - 1].ssid, argv[3], config::CFG_MAX_SSID_LEN - 1);
                 updated[index - 1].ssid[config::CFG_MAX_SSID_LEN - 1] = '\0';

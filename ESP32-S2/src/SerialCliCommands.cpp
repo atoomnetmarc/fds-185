@@ -18,7 +18,8 @@ namespace app {
 
     void GameOfLifeApplication::registerSerialCliCommands() {
         registerSystemCommands();
-        configStore.registerCommands(serialCli);
+        config::registerConfigCommands(serialCli, configStore);
+        config::registerDeviceConfigCommands(serialCli, configStore);
         wifiService.registerCommands(serialCli);
         webServerService.registerCommands(serialCli);
 
