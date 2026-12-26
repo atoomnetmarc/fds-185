@@ -45,7 +45,7 @@ Public headers live in `include/`, grouped by category. Implementation lives in 
 - **Composition root**: `GameOfLifeApplication` owns the global service instances. Services receive dependencies through constructors.
 - **Deep modules**: `ConfigStore` owns all configuration knowledge.
 - **No God-files**: Refactor at about 500 lines.
-- **No dead code**: Delete over addition.
+- **No dead code**: Prefer deletion over addition.
 
 ## Comments and Documentation
 

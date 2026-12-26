@@ -8,13 +8,17 @@ The [ESP32-S2](ESP32-S2/) drives the FDS-185 LED matrix without jitter, using I2
 
 # Atmega328p
 
-In [this directory](Atmega328p/) you can find some test code to drive the FDS-185 LED matrix that was made by Surtronic BV. I bought some panels second hand from [Baco Army Goods](https://www.baco-army-goods.nl/).
+[This directory](Atmega328p/) contains some test code that displays patterns on the FDS-185 LED matrix. Surtronic BV made the matrix. I bought some panels second hand from [Baco Army Goods](https://www.baco-army-goods.nl/).
 
-You can find the schematic PDF of a similar LED matrix (the FDS-184) here: https://www.circuitsonline.net/forum/view/message/1487359#1487359
-The difference for the FDS-185 is that it contains more shift registers (30 instead of 24).
+You can find the schematic PDF of a similar LED matrix, the FDS-184, here: https://www.circuitsonline.net/forum/view/message/1487359#1487359
+The FDS-185 has more shift registers: 30 instead of 24.
 
-You must desolder the Lattice PLD and solder some wires to the chip U1 for the SPI signals and U3+U6 for the row select signals.
+To connect the microcontroller:
 
-The code was made in Atmel Studio 6.1 and works on a ATMEGA328P and displays some patterns.
+1. Desolder the Lattice PLD.
+2. Solder wires to chip U1 for the SPI signals.
+3. Solder wires to U3 and U6 for the row select signals.
+
+The code runs on an ATMEGA328P. The project is made with Atmel Studio 6.1.
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)

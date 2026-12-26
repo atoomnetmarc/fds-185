@@ -15,7 +15,7 @@
 - **Memory Layout**: The I2S DMA word stream stays in internal RAM because ESP-IDF does not support DMA to or from PSRAM on the ESP32-S2. AsyncTCP uses a 4 KB task stack. The WiFi and Game of Life task stacks are allocated in PSRAM with `xTaskCreateWithCaps()`; their TCBs stay internal.
 - **Build Descriptor**: `BuildInfo.h` embeds git SHA, dirty flag, environment, build date and host. `PRODUCT_VERSION` comes from `version.ini`. Both are exposed through `info`, `/api/device` and the status page.
 - **Native Build**: A native PlatformIO environment compiles and runs host-side tests for the pure geometry, JSON escape and configuration codecs.
-- **Matrix Simulator**: `tools/matrix_sim.py` compares the bitbang and I2S LCD word streams and prints their timing. It documents the row-offset and OE-duty-cycle checks used during development.
+- **Matrix Simulator**: `tools/matrix_sim.py` compares the bitbang and I2S LCD word streams and prints their timing. It documents the row-offset and OE-duty-cycle checks.
 
 ## Modules
 
@@ -25,7 +25,7 @@
 - **MatrixGeometry**: Pure geometry and bit-count helpers shared with the native tests. Namespace `matrix`.
 - **GameOfLife**: Runs the generation loop on a `MatrixDisplay`. Namespace `game`.
 - **ButtonService**: Poll-based long-press detector on the BOOT button (GPIO 0). Namespace `hardware`.
-- **ConfigStore**: Deep module - the single window on all runtime configuration. Typed interface over NVS persistence, salted password hashing and JSON serialization. Namespace `config`.
+- **ConfigStore**: Deep module - the only access to all runtime configuration. It has a typed interface and hides NVS persistence, salted password hashing and JSON serialization. Namespace `config`.
 - **WiFiService**: WiFi station manager with a connection state machine. A dedicated task tries each configured network in order with a connect timeout. Arduino auto-reconnect is disabled. Starts the mDNS responder and resynchronizes NTP on station connect. Namespace `wifi`.
 - **WebServerService**: Always-on HTTP server with an on-demand WPA2 config AP and captive DNS. Serves the baked-in web UI and SSE state stream. Namespace `config`.
 - **WebApiHandlers**: REST route registration. Read routes are always available; write routes require an unlocked session. Namespace `config`.

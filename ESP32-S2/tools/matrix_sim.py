@@ -48,7 +48,7 @@ def make_buffer(points):
 
 
 def bitbang_row(row, buffer):
-    """One row as the original SPI bitbang scan produces it."""
+    """One row as the SPI bitbang scan produces it."""
     address = row_address(row)
     data = [bool(buffer[row * SHIFT_ROW_SIZE + i // 8] & (1 << (i % 8))) for i in range(DATA_WORDS)]
     return {"data": data, "address": address, "strobe": True, "oe": False}

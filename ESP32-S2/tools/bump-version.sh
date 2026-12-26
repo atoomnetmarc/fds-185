@@ -1,10 +1,10 @@
 #!/bin/bash
 #
 # Keep the calendar version prefix (YYYY.MM) in version.ini current.
-# The agent owns YYYY.MM: on a code change this script sets it to the current
-# year/month and, when the prefix rolls over, resets Micro to 1. It never
-# increments Micro itself -- that bump belongs to the human. Idempotent: when
-# the prefix already matches the current month it does nothing.
+# The agent owns YYYY.MM and runs this script on a code change. The script sets
+# the prefix to the current year and month and resets Micro to 1. If the prefix
+# already matches the current month, it does nothing. It never increments Micro:
+# only the human does that.
 # Usage: ./tools/bump-version.sh [--dry-run]
 #
 # Copyright Marc Ketel

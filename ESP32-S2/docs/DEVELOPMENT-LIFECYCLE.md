@@ -2,7 +2,7 @@
 
 ## Workflow
 
-This project is a hobby-grade firmware. It does not use a heavy process. The workflow keeps documentation in sync with code without ceremony.
+This is hobby-grade firmware with a light process. The workflow keeps the documentation in sync with the code.
 
 ```mermaid
 flowchart TD

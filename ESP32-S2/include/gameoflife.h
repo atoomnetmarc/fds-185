@@ -18,7 +18,7 @@
 namespace game {
 
     /**
-     * @brief Runs the original generation loop on a MatrixDisplay.
+     * @brief Runs the generation loop on a MatrixDisplay.
      */
     class GameOfLife {
     public:

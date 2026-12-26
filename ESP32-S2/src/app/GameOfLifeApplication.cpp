@@ -111,7 +111,7 @@ namespace app {
         buttonService.update();
         webServerService.loop();
 
-        // Holding the BOOT button clears the matrix, as in the original firmware.
+        // Holding the BOOT button clears the matrix.
         if (digitalRead(BTN_CONFIG) == LOW) {
             game.clear();
         }
