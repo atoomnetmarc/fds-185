@@ -155,7 +155,10 @@ namespace wifi {
     }
 
     bool WiFiService::scanAndConnect() {
+        // The blocking scan can take longer than the watchdog timeout.
+        disableLoopWDT();
         const int n = WiFi.scanNetworks();
+        enableLoopWDT();
         ESP_LOGI(TAG, "Scan found %d network(s)", n);
         int best = -1;
         int bestRssi = -1000;

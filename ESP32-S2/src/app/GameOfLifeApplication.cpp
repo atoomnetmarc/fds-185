@@ -11,7 +11,6 @@
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <esp_ota_ops.h>
-#include <esp_task_wdt.h>
 
 #include <cstdint>
 #include <cstdio>
@@ -101,13 +100,13 @@ namespace app {
         ESP_LOGI(TAG, "Serial CLI");
         registerSerialCliCommands();
 
+        enableLoopWDT();
+
         ESP_LOGI(TAG, "Boot done - %s (%s)", PRODUCT_VERSION, FW_GIT_SHA);
         return true;
     }
 
     void GameOfLifeApplication::loop() {
-        esp_task_wdt_reset();
-
         buttonService.update();
         webServerService.loop();
 

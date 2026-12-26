@@ -30,6 +30,6 @@ namespace config {
     /* Verify a device password against the stored salted hash. */
     bool verifyDevicePassword(const ConfigStore &store, const char *password);
 
-    /* Generate a salted hash and store it. */
+    /* Generate a salted hash, store it and end all web sessions. */
     bool setDevicePassword(ConfigStore &store, const char *password);
 }

@@ -120,6 +120,7 @@ namespace config {
         char combined[(SALT_LEN + HASH_LEN) * 2 + 1];
         bytesToHex(salt, SALT_LEN, combined, sizeof(combined));
         bytesToHex(hash, HASH_LEN, combined + SALT_LEN * 2, sizeof(combined) - SALT_LEN * 2);
+        store.setSessionToken("");
         return store.setPasswordHash(combined);
     }
 

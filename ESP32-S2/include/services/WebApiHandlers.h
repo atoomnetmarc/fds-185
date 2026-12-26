@@ -36,6 +36,9 @@ namespace config {
 
     /**
      * @brief Build the JSON state message shared by /api/status and SSE.
+     *
+     * Both are public. The AP password is included only while the config AP
+     * is active, because every session is unlocked then.
      */
     void buildStatusJson(ConfigStore &store, WebSession &session, WebOta &webOta,
                          const std::atomic<bool> &apActive, const char *apPassword,

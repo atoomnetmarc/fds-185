@@ -140,6 +140,7 @@ namespace config {
         WiFi.mode(WIFI_STA);
         WiFi.reconnect();
         digitalWrite(LED_PCB, LOW);
+        buildStateJson();
         ESP_LOGI(TAG, "Config AP stopped");
     }
 

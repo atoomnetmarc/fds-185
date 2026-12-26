@@ -241,7 +241,7 @@ namespace config {
                  WiFi.isConnected() ? "true" : "false", escaped,
                  WiFi.isConnected() ? WiFi.RSSI() : 0,
                  WiFi.isConnected() ? WiFi.channel() : 0,
-                 ap ? "true" : "false", apPassword != nullptr ? apPassword : "");
+                 ap ? "true" : "false", ap && apPassword != nullptr ? apPassword : "");
     }
 
     void registerApiHandlers(AsyncWebServer &server, QueueHandle_t appEventQueue,

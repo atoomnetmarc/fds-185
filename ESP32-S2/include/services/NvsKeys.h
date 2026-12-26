@@ -1,6 +1,6 @@
 /**
  * @file NvsKeys.h
- * @brief Centralized NVS namespace and key constants.
+ * @brief NVS namespace and key constants. The ConfigStore library defines the key names in use.
  *
  * @copyright Marc Ketel
  * SPDX-License-Identifier: Apache-2.0

@@ -22,7 +22,7 @@ Member variables have no trailing underscore and no `m_` prefix.
 
 ## File Headers
 
-Every file starts with a Doxygen-style header that states the file responsibility and carries `@copyright` and `SPDX-License-Identifier`. Generated headers are excluded.
+Every C++ file starts with a Doxygen-style header that states the file responsibility and carries `@copyright` and `SPDX-License-Identifier`. Generated headers are excluded.
 
 ## Modern C++ Conventions
 
@@ -43,14 +43,14 @@ Every file starts with a Doxygen-style header that states the file responsibilit
 Public headers live in `include/`, grouped by category. Implementation lives in `src/`, mirroring the same categories. Includes use the category-relative path, for example `#include "services/ConfigStore.h"`.
 
 - **Composition root**: `GameOfLifeApplication` owns the global service instances. Services receive dependencies through constructors.
-- **Deep modules**: `ConfigStore` owns all configuration knowledge.
+- **Deep modules**: The `ConfigStore` library and its adapter own all configuration knowledge.
 - **No God-files**: Refactor at about 500 lines.
 - **No dead code**: Prefer deletion over addition.
 
 ## Comments and Documentation
 
 - Write in the timeless present tense.
-- No historic references such as "initial", "previously", "now" or "Fase X".
+- No historic references such as "initial", "previously", "now" or "Phase X".
 - No changelogs or technical decisions in source comments. Those belong in git commit messages.
 - No hard line-wrapping in markdown. Put all sentences of one paragraph on one line.
 

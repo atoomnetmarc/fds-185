@@ -17,14 +17,7 @@
 namespace config {
 
     WebSession::WebSession(ConfigStore &store)
-        : store(store), token{}, tokenValid(false) {
-        const char *stored = store.sessionToken();
-        if (stored != nullptr && stored[0] != '\0') {
-            strncpy(token, stored, TOKEN_LEN);
-            token[TOKEN_LEN] = '\0';
-            tokenValid = true;
-        }
-    }
+        : store(store) {}
 
     bool WebSession::passwordConfigured() const {
         return store.passwordConfigured();
@@ -48,9 +41,9 @@ namespace config {
     }
 
     void WebSession::rotate() {
+        char token[TOKEN_LEN + 1];
         generateToken(token);
         store.setSessionToken(token);
-        tokenValid = true;
     }
 
     bool WebSession::tokenMatches(const char *candidate, const char *expected) {
@@ -114,22 +107,22 @@ namespace config {
             return true;
         }
         char candidate[TOKEN_LEN + 1];
-        if (!tokenValid || !cookieToken(request, candidate, sizeof(candidate))) {
+        if (store.sessionToken()[0] == '\0' || !cookieToken(request, candidate, sizeof(candidate))) {
             return false;
         }
-        return tokenMatches(candidate, token);
+        return tokenMatches(candidate, store.sessionToken());
     }
 
     bool WebSession::login(AsyncWebServerRequest *request, const char *password) {
         if (!verifyDevicePassword(store, password)) {
             return false;
         }
-        if (!tokenValid) {
+        if (store.sessionToken()[0] == '\0') {
             rotate();
         }
         AsyncWebServerResponse *response =
             request->beginResponse(200, "application/json", "{\"ok\":true}");
-        addCookie(response, token, false);
+        addCookie(response, store.sessionToken(), false);
         request->send(response);
         return true;
     }

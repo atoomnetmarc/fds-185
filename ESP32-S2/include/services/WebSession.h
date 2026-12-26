@@ -43,8 +43,6 @@ namespace config {
         static void generatePassword(char *out);
 
         ConfigStore &store;
-        char token[TOKEN_LEN + 1];
-        bool tokenValid;
     };
 
 } // namespace config
