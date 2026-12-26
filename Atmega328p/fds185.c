@@ -7,14 +7,14 @@
 
 /*
 
-connecties:
+Connections:
 
-Schuifregister:
+Shift register:
 
 strobe: PB0
 clock: PB5 (SCK)
 data: PB3 (MOSI)
-enable: PB1 (met weerstand naar VCC)
+enable: PB1 (with resistor to VCC)
 
 Rowselect:
 A: PC0
@@ -74,7 +74,7 @@ void init(void)
   sei();
 }
 
-//rij 0-15
+//row 0-15
 void rowSelect(uint8_t row)
 {
   PORTC &= ~_BV(PC0) & ~_BV(PC1) & ~_BV(PC2) & ~_BV(PC3) & ~_BV(PC4);
