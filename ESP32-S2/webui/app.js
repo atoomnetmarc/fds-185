@@ -31,10 +31,10 @@
 
   const escHtml = (value) =>
     String(value)
-      .replace(/&/g, "\\x26amp;")
-      .replace(/</g, "\\x26lt;")
-      .replace(/>/g, "\\x26gt;")
-      .replace(/"/g, "\\x26quot;");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
 
   const formatBytes = (bytes) => {
     if (bytes < 1024) return `${bytes} B`;

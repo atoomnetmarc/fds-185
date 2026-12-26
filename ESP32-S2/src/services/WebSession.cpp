@@ -134,18 +134,18 @@ namespace config {
         request->send(response);
     }
 
-    bool WebSession::regenerate(AsyncWebServerRequest *request, char *out, size_t outSize) {
-        (void)request;
-        if (out == nullptr || outSize < 13) {
-            return false;
-        }
+    bool WebSession::regenerate(AsyncWebServerRequest *request) {
         char password[13];
         generatePassword(password);
         if (!setDevicePassword(store, password)) {
             return false;
         }
         rotate();
-        snprintf(out, outSize, "%s", password);
+        char json[64];
+        snprintf(json, sizeof(json), "{\"ok\":true,\"password\":\"%s\"}", password);
+        AsyncWebServerResponse *response = request->beginResponse(200, "application/json", json);
+        addCookie(response, store.sessionToken(), false);
+        request->send(response);
         return true;
     }
 

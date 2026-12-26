@@ -28,7 +28,7 @@ namespace config {
         bool isUnlocked(AsyncWebServerRequest *request, bool apActive) const;
         bool login(AsyncWebServerRequest *request, const char *password);
         void logout(AsyncWebServerRequest *request) const;
-        bool regenerate(AsyncWebServerRequest *request, char *out, size_t outSize);
+        bool regenerate(AsyncWebServerRequest *request);
         bool passwordConfigured() const;
         void rotate();
 

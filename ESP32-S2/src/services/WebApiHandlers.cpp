@@ -95,14 +95,9 @@ namespace config {
         }
 
         void handleRegenerate(AsyncWebServerRequest *request, WebSession &session) {
-            char password[13];
-            if (!session.regenerate(request, password, sizeof(password))) {
+            if (!session.regenerate(request)) {
                 sendOk(request, false);
-                return;
             }
-            char json[64];
-            snprintf(json, sizeof(json), "{\"ok\":true,\"password\":\"%s\"}", password);
-            sendJson(request, 200, json);
         }
 
         void handleHostname(AsyncWebServerRequest *request, ConfigStore &store) {
