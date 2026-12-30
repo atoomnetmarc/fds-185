@@ -6,6 +6,8 @@
 
 The [ESP32-S2](ESP32-S2/) drives the FDS-185 LED matrix without jitter, using I2S LCD parallel mode with DMA. It runs Conway's Game of Life on the 48x80 display and has a web UI for WiFi setup, configuration and firmware updates. See [ESP32-S2/CONTEXT.md](ESP32-S2/CONTEXT.md) for details.
 
+Try it in your browser: <https://atoomnetmarc.github.io/fds-185/>. The demo runs the firmware on an emulated ESP32-S2. See [how it works](ESP32-S2/demo/README.md).
+
 # Atmega328p
 
 [This directory](Atmega328p/) contains some test code that displays patterns on the FDS-185 LED matrix. Surtronic BV made the matrix. I bought some panels second hand from [Baco Army Goods](https://www.baco-army-goods.nl/).

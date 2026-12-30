@@ -142,6 +142,8 @@ namespace app {
         while (Serial.available()) {
             serialCli.feed(static_cast<char>(Serial.read()));
         }
+
+        delay(1); // Give the CPU time to idle
     }
 
     void GameOfLifeApplication::startConfigAp() {

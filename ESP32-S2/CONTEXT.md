@@ -16,6 +16,7 @@
 - **Build Descriptor**: `BuildInfo.h` embeds git SHA, dirty flag, environment, build date and host. `PRODUCT_VERSION` comes from `version.ini`. `info` and `/api/device` show the version and the build descriptor without the host. The status page shows the version.
 - **Native Build**: A native PlatformIO environment compiles and runs host-side tests for the pure geometry, JSON escape and configuration codecs.
 - **Matrix Simulator**: `tools/matrix_sim.py` compares the bitbang and I2S LCD word streams and prints their timing. It documents the row-offset and OE-duty-cycle checks.
+- **Browser Demo**: `demo/` runs the release firmware on an emulated ESP32-S2 in the browser. It decodes the LED matrix from the DMA word stream, so a change of the word layout in `MatrixDisplay.h` also needs a change in `demo/www/matrix-reader.js`.
 
 ## Modules
 
