@@ -70,7 +70,6 @@ src/                              # Mirrors include/
 
 webui/                            # Baked into WebContent.h at build time
 tools/                            # Version, build info, web UI and firmware tools
-.github/workflows/                # CI build and tests
 ```
 
 ## Communication Patterns
