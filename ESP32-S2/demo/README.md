@@ -2,6 +2,8 @@
 
 This demo runs the ESP32-S2 firmware on an emulated chip in the browser. The page shows the LED matrix with the Game of Life and the serial console. The visitor installs nothing.
 
+`www/demo.css` gives the page the look of [DevicePortal](https://github.com/atoomnetmarc/DevicePortal).
+
 ## Build and run
 
 You need PlatformIO and curl. Python 3 serves the site.
